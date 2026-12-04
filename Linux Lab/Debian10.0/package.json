@@ -1,0 +1,15 @@
+{
+  "name": "debian10-webassembly",
+  "version": "10.0.0",
+  "private": true,
+  "description": "Debian10.0 —— 基于 v86 WASM 的浏览器 x86 虚拟机",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "test": "node tools/smoke-test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

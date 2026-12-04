@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0b10" />
+<title>Debian10.0 · WebAssembly</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+<script>
+/* 可选：URL 加 ?mt=1 时用 Service Worker 补 COOP/COEP，让 v86 走多线程。
+   GitHub Pages 改不了响应头，这是唯一不改托管方式就能提速的办法。 */
+(function () {
+  if (!new URLSearchParams(location.search).has("mt")) return;
+  if (!("serviceWorker" in navigator) || self.crossOriginIsolated) return;
+  navigator.serviceWorker.register("coi-serviceworker.js").then(function () {
+    if (!navigator.serviceWorker.controller) {
+      navigator.serviceWorker.ready.then(function () { location.reload(); });
+    }
+  }).catch(function () {});
+})();
+</script>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div class="brand-text">
+        <strong>Debian10.0</strong>
+        <em>WebAssembly x86</em>
+      </div>
+      <span class="badge" id="status-badge" data-state="idle">待启动</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="btn-power" type="button">启动</button>
+      <button class="btn" id="btn-reset" type="button" disabled>重置</button>
+      <button class="btn" id="btn-zoom-out" type="button" aria-label="缩小">−</button>
+      <button class="btn" id="btn-zoom-in" type="button" aria-label="放大">+</button>
+      <button class="btn" id="btn-fullscreen" type="button">全屏</button>
+      <button class="btn ghost" id="btn-log" type="button">日志</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+
+    <!-- 启动面板 -->
+    <section class="splash" id="splash">
+      <div class="splash-inner">
+        <div class="hero">
+          <span class="spiral" aria-hidden="true"></span>
+          <h1>Debian<span class="dot">10.0</span></h1>
+          <p class="hero-sub">浏览器里跑起来的 x86 虚拟机 · WASM 即时编译</p>
+        </div>
+
+        <ul class="spec">
+          <li><b>内核</b><span>Linux (x86 / 32 位保护模式)</span></li>
+          <li><b>固件</b><span>SeaBIOS + VGA BIOS</span></li>
+          <li><b>镜像</b><span id="spec-image">读取中…</span></li>
+          <li><b>内存</b><span id="spec-memory">512 MB</span></li>
+        </ul>
+
+        <div class="memory-picker">
+          <span class="label">分配内存</span>
+          <div class="chips" id="memory-chips">
+            <button class="chip" data-mem="128" type="button">128 MB</button>
+            <button class="chip is-on" data-mem="512" type="button">512 MB</button>
+            <button class="chip" data-mem="1024" type="button">1 GB</button>
+            <button class="chip" data-mem="2048" type="button">2 GB</button>
+          </div>
+        </div>
+
+        <div class="boot-row">
+          <button class="btn power" id="btn-boot" type="button">启动 Debian10.0</button>
+          <label class="btn file">
+            用本地镜像启动
+            <input type="file" id="file-image" accept=".iso,.img,.bin,.raw" hidden />
+          </label>
+        </div>
+
+        <div class="progress" id="progress" hidden>
+          <div class="progress-bar"><i id="progress-fill"></i></div>
+          <span class="progress-text" id="progress-text">加载中…</span>
+        </div>
+
+        <p class="tips">
+          手机端用下方输入框打字，屏小了点 “+放大、−缩小”再左右滑动；电脑端点击画面后直接用键盘。
+        </p>
+      </div>
+    </section>
+
+    <!-- 画面 -->
+    <div class="screen-wrap" id="screen-wrap" hidden>
+      <div id="screen_container">
+        <div class="screen-text"></div>
+        <canvas style="display: none"></canvas>
+      </div>
+    </div>
+
+    <!-- 移动端输入 -->
+    <div class="keyboard" id="keyboard" hidden>
+      <input id="type-buffer" type="text" autocomplete="off" autocorrect="off"
+             autocapitalize="off" spellcheck="false" placeholder="在这里输入命令，回车执行…" />
+      <button class="btn" id="btn-send" type="button">发送</button>
+      <div class="keys">
+        <button class="btn key" data-seq="ctrl-c" type="button">Ctrl+C</button>
+        <button class="btn key" data-seq="ctrl-d" type="button">Ctrl+D</button>
+        <button class="btn key" data-seq="ctrl-l" type="button">Ctrl+L</button>
+        <button class="btn key" data-seq="tab" type="button">Tab</button>
+        <button class="btn key" data-seq="esc" type="button">Esc</button>
+        <button class="btn key" data-seq="reboot" type="button">重启</button>
+      </div>
+    </div>
+
+    <!-- 日志 -->
+    <aside class="log-drawer" id="log-drawer" hidden>
+      <div class="log-head">
+        <span>串口 / 事件日志</span>
+        <button class="btn ghost" id="btn-log-close" type="button">关闭</button>
+      </div>
+      <pre id="log-body"></pre>
+    </aside>
+  </main>
+
+  <footer class="statusbar">
+    <span id="stat-state">未启动</span>
+    <span class="sep">·</span>
+    <span id="stat-mem">512 MB</span>
+    <span class="sep">·</span>
+    <span id="stat-uptime">00:00</span>
+    <span class="spacer"></span>
+    <span class="hint" id="stat-hint">等待启动</span>
+  </footer>
+</div>
+
+<script src="wasm/libv86.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
