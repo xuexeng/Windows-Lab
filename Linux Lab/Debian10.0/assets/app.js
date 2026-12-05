@@ -14,8 +14,8 @@
   const DEFAULT_MANIFEST = {
     name: "Debian10.0",
     version: "10.0",
-    image: "filesystem/debian10-base.iso",
-    boot: "cdrom",
+    image: "filesystem/c-1.img",
+    boot: "hda",
     memory: 512,
   };
 
