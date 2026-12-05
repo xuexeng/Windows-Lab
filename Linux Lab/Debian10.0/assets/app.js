@@ -12,7 +12,7 @@
   };
 
   const DEFAULT_MANIFEST = {
-    name: "Debian10.0",
+    name: "MS-DOS",
     version: "10.0",
     image: "filesystem/c-1.img",
     boot: "hda",
