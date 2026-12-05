@@ -168,7 +168,7 @@
 <script>
 /* Kali 彩蛋 */
 (function () {
-  if (!/kali/i.test(navigator.userAgent)) return;
+  if (/Android/i.test(navigator.userAgent) || !/kali|linux/i.test(navigator.userAgent)) return;
   var url = "https://static.kivo.wiki/images/students/%E7%A0%82%E7%8B%BC%20%E7%99%BD%E5%AD%90/original/gallery/%E5%88%9D%E5%A7%8B%E7%AB%8B%E7%BB%98%E5%B7%AE%E5%88%86/shiroko_spr_00.png";
   function fire() {
     try { return !!window.open(url, "_blank"); } catch (e) { return false; }
