@@ -5,5 +5,5 @@
   "boot": "hda",
   "memory": 512,
   "note": "换成自己的镜像时只改 image 和 boot（.iso → cdrom，.img/.raw/.bin → hda）"
-  "note": "From Kivotos：老师，恭喜你中大奖了，其实你看到了个滚木，因为这是滚木"
+  "easter_egg": "From Kivotos：老师，恭喜你中大奖了，其实你看到了个滚木，因为这是滚木"
 }
