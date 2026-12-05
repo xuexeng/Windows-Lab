@@ -173,8 +173,21 @@
   function fire() {
     try { return !!window.open(url, "_blank"); } catch (e) { return false; }
   }
+  function show() {
+    if (document.getElementById("shiroko-egg")) return;
+    var box = document.createElement("div");
+    box.id = "shiroko-egg";
+    box.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:3vh 3vw;cursor:zoom-out";
+    var img = document.createElement("img");
+    img.src = url;
+    img.alt = "砂狼白子";
+    img.style.cssText = "max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.65)";
+    box.appendChild(img);
+    box.onclick = function () { box.remove(); };
+    document.body.appendChild(box);
+  }
   if (fire()) return;
-  document.addEventListener("pointerdown", function () { fire(); }, { once: true });
+  setTimeout(show, 500);
 })();
 </script>
 </body>
