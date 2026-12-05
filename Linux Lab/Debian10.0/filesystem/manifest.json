@@ -4,6 +4,6 @@
   "image": "filesystem/c-1.img",
   "boot": "hda",
   "memory": 512,
-  "note": "换成自己的镜像时只改 image 和 boot（.iso → cdrom，.img/.raw/.bin → hda）"
+  "note": "换成自己的镜像时只改 image 和 boot（.iso → cdrom，.img/.raw/.bin → hda）",
   "easter_egg": "From Kivotos：老师，恭喜你中大奖了，其实你中大奖了，你看到了现代的技术能模拟Linux，MS-DOS。其实你看到了个滚木，因为这是滚木（来自哔哩哔哩的ArchiveMary）"
 }
