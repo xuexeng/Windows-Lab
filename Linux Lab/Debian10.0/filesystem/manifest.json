@@ -1,6 +1,6 @@
 {
   "name": "MS-DOS",
-  "version": "10.0",
+  "version": "7.10",
   "image": "filesystem/c-1.img",
   "boot": "hda",
   "memory": 512,
